@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrievanceIQ – India | Pan-India Grievance Root-Cause Intelligence &amp; Repeat Prevention</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js & Lucide Icons via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Persistent Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">GrievanceIQ <span class="brand-state">INDIA</span></span>
+          <span class="brand-subtitle">Root-Cause Intelligence</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="demo-pill-sidebar">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>PROTOTYPE • DEMO DATA</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Overview</div>
+        <button class="nav-item active" data-page="dashboard" type="button">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="complaints" type="button">
+          <i data-lucide="clipboard-list"></i>
+          <span>Complaint Management</span>
+          <span id="navComplaintCount" class="nav-badge">0</span>
+        </button>
+
+        <div class="nav-group-label">Intelligence Suite</div>
+        <button class="nav-item" data-page="analyzer" type="button">
+          <i data-lucide="sparkles"></i>
+          <span>AI Complaint Analyzer</span>
+        </button>
+        <button class="nav-item" data-page="repeats" type="button">
+          <i data-lucide="repeat"></i>
+          <span>Repeat Detection</span>
+          <span id="navRepeatCount" class="nav-badge badge-warn">0</span>
+        </button>
+        <button class="nav-item" data-page="root-cause" type="button">
+          <i data-lucide="git-branch"></i>
+          <span>Root Cause Intelligence</span>
+        </button>
+        <button class="nav-item" data-page="recommendations" type="button">
+          <i data-lucide="lightbulb"></i>
+          <span>Preventive Actions</span>
+        </button>
+
+        <div class="nav-group-label">Geography</div>
+        <button class="nav-item" data-page="districts" type="button">
+          <i data-lucide="map-pin"></i>
+          <span>State &amp; District Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="disclaimer-box">
+          <div class="disclaimer-title">
+            <i data-lucide="info"></i>
+            <span>Prototype Notice</span>
+          </div>
+          <p>Independent civic-tech demonstration covering Indian States &amp; UTs with synthetic records. Not connected
+            to any official central or state government helpline.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Executive Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Pan-India Citizen Grievance Intelligence &amp; Repeat-Pattern
+              Overview</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="demo-badge" title="All metrics and complaints are synthetic demonstration data">
+            <i data-lucide="flask-conical"></i>
+            <span>DEMO DATA • SYNTHETIC</span>
+          </span>
+          <button id="topbarAddComplaintBtn" class="btn btn-primary" type="button">
+            <i data-lucide="plus"></i>
+            <span>Log Complaint</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Prototype Notice Strip -->
+      <div class="prototype-strip" role="note">
+        <i data-lucide="alert-circle"></i>
+        <span>
+          <strong>Demonstration Environment:</strong> All complaint logs, AI classifications, root-cause hypotheses, and
+          state/district metrics are synthetic prototype data saved locally in your browser (<code>localStorage</code>).
+          Not affiliated with any official government grievance helpline.
+        </span>
+      </div>
+
+      <!-- Page Views Container -->
+      <main class="content-area">
+
+        <!-- ==================== 1. DASHBOARD ==================== -->
+        <section id="page-dashboard" class="page-section active" aria-labelledby="pageTitle">
+          <!-- Pan-India State & District Scope Selector -->
+          <div class="scope-bar card">
+            <div class="scope-bar-label">
+              <i data-lucide="globe"></i>
+              <div>
+                <strong>Regional Scope Filter</strong>
+                <span id="dashboardScopeBadge" class="scope-active-text">All States &amp; Union Territories
+                  (Pan-India)</span>
+              </div>
+            </div>
+            <div class="scope-controls">
+              <div class="scope-field">
+                <label for="dashboardStateFilter">State / Union Territory</label>
+                <select id="dashboardStateFilter" aria-label="Filter dashboard by State or UT">
+                  <option value="">All States &amp; UTs (Pan-India)</option>
+                </select>
+              </div>
+              <div class="scope-field">
+                <label for="dashboardDistrictFilter">District</label>
+                <select id="dashboardDistrictFilter" aria-label="Filter dashboard by District">
+                  <option value="">All Districts</option>
+                </select>
+              </div>
+              <button id="resetDashboardScopeBtn" class="btn btn-outline btn-sm" type="button">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Pan-India View</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Complaints (Demo)</span>
+                <span class="kpi-icon icon-blue"><i data-lucide="inbox"></i></span>
+              </div>
+              <div id="kpiTotal" class="kpi-value">0</div>
+              <div id="kpiTotalMeta" class="kpi-meta">Scoped synthetic records</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Resolved Grievances</span>
+                <span class="kpi-icon icon-green"><i data-lucide="check-circle-2"></i></span>
+              </div>
+              <div id="kpiResolved" class="kpi-value">0</div>
+              <div id="kpiResolvedRate" class="kpi-meta">0% resolution rate</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Pending / Active</span>
+                <span class="kpi-icon icon-amber"><i data-lucide="clock"></i></span>
+              </div>
+              <div id="kpiPending" class="kpi-value">0</div>
+              <div id="kpiPendingMeta" class="kpi-meta">Includes in-progress &amp; escalated</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Repeat Complaints</span>
+                <span class="kpi-icon icon-red"><i data-lucide="repeat-2"></i></span>
+              </div>
+              <div id="kpiRepeat" class="kpi-value">0</div>
+              <div id="kpiRepeatMeta" class="kpi-meta">Flagged in recurring district clusters</div>
+            </article>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="charts-grid-main">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Complaint Trend</h2>
+                  <p id="trendChartSubtitle" class="card-desc">Synthetic monthly intake vs resolution trajectory
+                    (Pan-India)</p>
+                </div>
+                <span id="trendScopeTag" class="tag tag-neutral">Pan-India Demo</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="monthlyTrendChart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Category Distribution</h2>
+                  <p class="card-desc">Share of complaints across public services in selected scope</p>
+                </div>
+                <span class="tag tag-blue">Live Scope</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="categoryDoughnutChart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- Charts Row 2 + High Priority Recurring Issues -->
+          <div class="charts-grid-secondary">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Department-wise Complaint Volume</h2>
+                  <p class="card-desc">Current grievance load by public service department</p>
+                </div>
+                <span class="tag tag-blue">Dynamic</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="departmentBarChart"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">High-Priority Recurring Issues</h2>
+                  <p class="card-desc">Top repeat clusters in selected State / District</p>
+                </div>
+                <button class="btn-link" type="button" data-nav-target="root-cause">Explore Root Causes &rarr;</button>
+              </div>
+              <div id="dashboardRecurringList" class="recurring-list"></div>
+            </article>
+          </div>
+
+          <!-- Recent Complaints Table -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Citizen Complaints</h2>
+                <p class="card-desc">Latest synthetic records logged across Indian States &amp; UTs</p>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" data-nav-target="complaints">
+                <span>View All Complaints</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>State / UT</th>
+                    <th>District</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardRecentTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== 2. COMPLAINT MANAGEMENT ==================== -->
+        <section id="page-complaints" class="page-section" hidden>
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input id="complaintSearchInput" type="search"
+                  placeholder="Search by ID, complaint text, locality, department, state, or district..."
+                  aria-label="Search complaints" />
+              </div>
+
+              <div class="filter-group">
+                <select id="filterState" aria-label="Filter by State or UT">
+                  <option value="">All States &amp; UTs</option>
+                </select>
+                <select id="filterDistrict" aria-label="Filter by District">
+                  <option value="">All Districts</option>
+                </select>
+                <select id="filterCategory" aria-label="Filter by Category">
+                  <option value="">All Categories</option>
+                </select>
+                <select id="filterStatus" aria-label="Filter by Status">
+                  <option value="">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Escalated">Escalated</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                <button id="clearFiltersBtn" class="btn btn-outline btn-sm" type="button">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Clear</span>
+                </button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button id="resetDemoDataBtn" class="btn btn-ghost btn-sm" type="button"
+                  title="Restore original synthetic dataset">
+                  <i data-lucide="refresh-cw"></i>
+                  <span>Reset Demo</span>
+                </button>
+                <button id="openAddComplaintBtn" class="btn btn-primary btn-sm" type="button">
+                  <i data-lucide="plus"></i>
+                  <span>Add Complaint</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-meta-bar">
+              <span id="complaintResultCount">Showing 0 complaints</span>
+              <span class="tag tag-neutral">Persisted in browser localStorage</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Complaint ID</th>
+                    <th>Description &amp; Locality</th>
+                    <th>Category</th>
+                    <th>Department</th>
+                    <th>State &amp; District</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="complaintsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. AI COMPLAINT ANALYZER ==================== -->
+        <section id="page-analyzer" class="page-section" hidden>
+          <div class="info-banner banner-indigo">
+            <i data-lucide="cpu"></i>
+            <div>
+              <strong>Simulated AI Analysis (Transparent Rule-Based Demo):</strong>
+              This analyzer uses a transparent bilingual (Hindi &amp; English) keyword-scoring and pattern-matching
+              engine in JavaScript. It is a deterministic prototype for demonstration purposes — <em>not</em> a trained
+              machine learning or LLM model.
+            </div>
+          </div>
+
+          <div class="analyzer-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Analyze Citizen Grievance Text</h2>
+                  <p class="card-desc">Paste or type a complaint in Hindi (Devanagari/Hinglish) or English</p>
+                </div>
+                <span class="tag tag-purple">Bilingual Rule Engine</span>
+              </div>
+
+              <div class="sample-prompts">
+                <span class="sample-label">Try sample:</span>
+                <button class="chip-btn" type="button" data-sample="hindi-water">Hindi: पेयजल संकट (Delhi)</button>
+                <button class="chip-btn" type="button" data-sample="eng-power">English: Power Outage
+                  (Maharashtra)</button>
+                <button class="chip-btn" type="button" data-sample="hindi-road">Hindi: सड़क गड्ढे (Uttar
+                  Pradesh)</button>
+                <button class="chip-btn" type="button" data-sample="eng-sanitation">English: Drain Overflow
+                  (Karnataka)</button>
+                <button class="chip-btn" type="button" data-sample="hindi-edu">Hindi: स्कूल शिक्षा (Rajasthan)</button>
+                <button class="chip-btn" type="button" data-sample="eng-health">English: PHC Medicine (West
+                  Bengal)</button>
+              </div>
+
+              <form id="analyzerForm" novalidate>
+                <div class="form-group">
+                  <label for="analyzerInput">Complaint Description (Hindi or English)</label>
+                  <textarea id="analyzerInput" rows="6"
+                    placeholder="उदाहरण: हमारे वार्ड में पिछले 5 दिनों से नल में गंदा पानी आ रहा है और स्कूल के पास सड़क पर गड्ढे हैं... OR enter complaint in English..."></textarea>
+                  <div id="analyzerError" class="field-error" role="alert"></div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="analyzerState">Optional State / UT</label>
+                    <select id="analyzerState">
+                      <option value="">Any State / UT</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="analyzerDistrict">Optional District</label>
+                    <select id="analyzerDistrict">
+                      <option value="">Any District</option>
+                    </select>
+                  </div>
+                  <div class="analyzer-btn-group">
+                    <button id="clearAnalyzerBtn" class="btn btn-outline" type="button">Clear</button>
+                    <button id="runAnalyzerBtn" class="btn btn-primary" type="submit">
+                      <i data-lucide="sparkles"></i>
+                      <span>Analyze</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </article>
+
+            <article class="card" id="analyzerResultCard">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Classification &amp; Extraction Output</h2>
+                  <p class="card-desc">Simulated AI prediction with explainable keyword evidence</p>
+                </div>
+                <span class="tag tag-amber">Simulated AI Result</span>
+              </div>
+
+              <div id="analyzerEmptyState" class="empty-state">
+                <i data-lucide="scan-search"></i>
+                <h3>Ready to Analyze</h3>
+                <p>Enter a Hindi or English complaint on the left or click a sample prompt, then press
+                  <strong>Analyze</strong>.</p>
+              </div>
+
+              <div id="analyzerResults" hidden>
+                <div class="result-kpis">
+                  <div class="result-box">
+                    <span class="result-label">Predicted Category</span>
+                    <strong id="resCategory" class="result-value">—</strong>
+                  </div>
+                  <div class="result-box">
+                    <span class="result-label">Suggested Department</span>
+                    <strong id="resDepartment" class="result-value">—</strong>
+                  </div>
+                </div>
+
+                <div class="confidence-block">
+                  <div class="confidence-header">
+                    <span>Rule-Match Confidence Score (Simulated)</span>
+                    <strong id="resConfidenceText">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div id="resConfidenceBar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div class="result-detail-row">
+                  <div>
+                    <span class="result-label">Estimated Priority</span>
+                    <div id="resPriority" class="mt-1"></div>
+                  </div>
+                  <div>
+                    <span class="result-label">Detected Language</span>
+                    <div id="resLanguage" class="mt-1 tag tag-neutral">—</div>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <span class="result-label">Extracted Keywords</span>
+                  <div id="resKeywords" class="keyword-pills mt-2"></div>
+                </div>
+
+                <div class="mt-4">
+                  <span class="result-label">Rule Engine Explanation</span>
+                  <p id="resExplanation" class="explanation-text"></p>
+                </div>
+
+                <div class="mt-4">
+                  <span class="result-label">Potential Repeat Pattern Match in Demo Dataset</span>
+                  <div id="resRepeatMatches" class="repeat-match-box mt-2"></div>
+                </div>
+
+                <div class="result-actions mt-4">
+                  <button id="logAnalyzedComplaintBtn" class="btn btn-outline btn-sm" type="button">
+                    <i data-lucide="plus-circle"></i>
+                    <span>Add to Demo Complaints</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== 4. REPEAT COMPLAINT DETECTION ==================== -->
+        <section id="page-repeats" class="page-section" hidden>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Repeat Pattern Groups</span>
+                <span class="kpi-icon icon-red"><i data-lucide="layers"></i></span>
+              </div>
+              <div id="repeatGroupsCount" class="kpi-value">0</div>
+              <div class="kpi-meta">Category + State + District (&ge; 2 records)</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Linked Repeat Records</span>
+                <span class="kpi-icon icon-amber"><i data-lucide="copy"></i></span>
+              </div>
+              <div id="repeatLinkedCount" class="kpi-value">0</div>
+              <div class="kpi-meta">Complaints sharing recurring signatures</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Top Affected Region</span>
+                <span class="kpi-icon icon-blue"><i data-lucide="map-pin"></i></span>
+              </div>
+              <div id="repeatTopDistrict" class="kpi-value">—</div>
+              <div id="repeatTopDistrictMeta" class="kpi-meta">Synthetic cluster density</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Avg Complaints / Cluster</span>
+                <span class="kpi-icon icon-green"><i data-lucide="bar-chart-2"></i></span>
+              </div>
+              <div id="repeatAvgCluster" class="kpi-value">0</div>
+              <div class="kpi-meta">Computed live from demo records</div>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Detected Repeat Complaint Patterns</h2>
+                <p class="card-desc">Automatically grouped by Category, State, and District from the active repository.
+                  Click any Complaint ID to inspect details.</p>
+              </div>
+              <div class="filter-group">
+                <select id="repeatFilterState" aria-label="Filter repeat patterns by State">
+                  <option value="">All States &amp; UTs</option>
+                </select>
+                <select id="repeatFilterDistrict" aria-label="Filter repeat patterns by District">
+                  <option value="">All Districts</option>
+                </select>
+                <select id="repeatFilterCategory" aria-label="Filter repeat patterns by Category">
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+            </div>
+            <div id="repeatPatternsGrid" class="repeat-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. ROOT CAUSE INTELLIGENCE ==================== -->
+        <section id="page-root-cause" class="page-section" hidden>
+          <div class="info-banner banner-amber">
+            <i data-lucide="alert-triangle"></i>
+            <div>
+              <strong>Analytical Disclaimer — Hypotheses Requiring Officer Validation:</strong>
+              Root-cause explanations below are pattern-derived investigative hypotheses generated from synthetic
+              multi-state complaint clusters. Field engineers and municipal/district officers must verify physical
+              conditions before executing capital works.
+            </div>
+          </div>
+
+          <div id="rootCauseGrid" class="root-cause-grid"></div>
+        </section>
+
+        <!-- ==================== 6. PREVENTIVE RECOMMENDATIONS ==================== -->
+        <section id="page-recommendations" class="page-section" hidden>
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Departmental Preventive Action Tracker</h2>
+                <p class="card-desc">Accept, reject, or mark preventive measures completed across States &amp; public
+                  departments. Decisions persist in <code>localStorage</code>.</p>
+              </div>
+              <div class="filter-group">
+                <select id="recStateFilter" aria-label="Filter recommendations by State">
+                  <option value="">All States &amp; UTs</option>
+                </select>
+                <select id="recStatusFilter" aria-label="Filter recommendations by Status">
+                  <option value="">All Action Statuses</option>
+                  <option value="Pending Review">Pending Review</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+                <button id="resetRecsBtn" class="btn btn-outline btn-sm" type="button">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Reset Actions</span>
+                </button>
+              </div>
+            </div>
+            <div id="recSummaryBar" class="rec-summary-bar"></div>
+          </div>
+
+          <div id="recommendationsList" class="rec-grid"></div>
+        </section>
+
+        <!-- ==================== 7. STATE & DISTRICT ANALYTICS ==================== -->
+        <section id="page-districts" class="page-section" hidden>
+          <div class="info-banner banner-blue">
+            <i data-lucide="database"></i>
+            <div>
+              <strong>Synthetic Demonstration Data (Pan-India):</strong>
+              State-wise and district-wise volumes, resolution rates, and response times below combine baseline
+              synthetic benchmarks with any demo complaints you add in this browser.
+            </div>
+          </div>
+
+          <div class="scope-bar card">
+            <div class="scope-bar-label">
+              <i data-lucide="sliders-horizontal"></i>
+              <div>
+                <strong>Analytics Scope</strong>
+                <span class="scope-active-text">Filter district comparisons by State / UT or view Pan-India
+                  rollup</span>
+              </div>
+            </div>
+            <div class="scope-controls">
+              <div class="scope-field">
+                <label for="analyticsStateFilter">Focus State / UT</label>
+                <select id="analyticsStateFilter" aria-label="Filter analytics by State or UT">
+                  <option value="">All Monitored States (Pan-India)</option>
+                </select>
+              </div>
+              <div class="search-box search-compact">
+                <i data-lucide="search"></i>
+                <input id="districtSearchInput" type="search" placeholder="Search state or district..."
+                  aria-label="Search state or district table" />
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">States / UTs Supported</span>
+                <span class="kpi-icon icon-blue"><i data-lucide="map"></i></span>
+              </div>
+              <div id="distCoveredCount" class="kpi-value">36</div>
+              <div class="kpi-meta">28 States + 8 UTs in platform directory</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Highest Volume State</span>
+                <span class="kpi-icon icon-red"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div id="distTopVolume" class="kpi-value">—</div>
+              <div id="distTopVolumeMeta" class="kpi-meta">Synthetic total intake</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Best Resolution Rate</span>
+                <span class="kpi-icon icon-green"><i data-lucide="award"></i></span>
+              </div>
+              <div id="distBestRate" class="kpi-value">—</div>
+              <div id="distBestRateMeta" class="kpi-meta">Synthetic SLA performance</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Avg Repeat Share</span>
+                <span class="kpi-icon icon-amber"><i data-lucide="repeat"></i></span>
+              </div>
+              <div id="distAvgRepeat" class="kpi-value">0%</div>
+              <div class="kpi-meta">Across monitored demo jurisdictions</div>
+            </article>
+          </div>
+
+          <div class="charts-grid-main">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">State-wise Volume vs Resolved (Synthetic)</h2>
+                  <p class="card-desc">Comparison of total vs resolved synthetic complaints across major Indian states
+                  </p>
+                </div>
+                <span class="tag tag-neutral">State Comparison</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="stateVolumeChart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">State Resolution Rate (%)</h2>
+                  <p class="card-desc">Synthetic grievance closure efficiency by state</p>
+                </div>
+                <span class="tag tag-neutral">Demo Data</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="stateResolutionChart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">District-wise Volume Breakdown (Synthetic)</h2>
+                <p id="districtChartDesc" class="card-desc">Showing monitored districts for selected state or top
+                  Pan-India districts</p>
+              </div>
+              <span class="tag tag-blue">District View</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="districtVolumeChart"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">State-wise Comparison Matrix (Synthetic)</h2>
+                <p class="card-desc">State-level demo totals incorporating live localStorage additions</p>
+              </div>
+              <span class="tag tag-neutral">Demo Data</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>State / UT</th>
+                    <th>Total Complaints</th>
+                    <th>Resolved</th>
+                    <th>Pending</th>
+                    <th>Repeat Share</th>
+                    <th>Top Recurring Category</th>
+                    <th>Avg Closure (Days)</th>
+                    <th>Resolution Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="stateTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">District-wise Comparison Matrix (Synthetic)</h2>
+                <p class="card-desc">Detailed district breakdown across selected State / UT</p>
+              </div>
+              <span class="tag tag-neutral">Demo Data</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>District</th>
+                    <th>State / UT</th>
+                    <th>Total Complaints</th>
+                    <th>Resolved</th>
+                    <th>Pending</th>
+                    <th>Repeat Share</th>
+                    <th>Top Recurring Category</th>
+                    <th>Avg Closure (Days)</th>
+                    <th>Resolution Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="districtTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD COMPLAINT ==================== -->
+  <div id="addComplaintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle"
+    hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="addModalTitle" class="modal-title">Log New Demo Complaint</h2>
+          <p class="modal-subtitle">Supports all 28 Indian States &amp; 8 Union Territories &bull; Stored in
+            <code>localStorage</code></p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="addComplaintModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="addComplaintForm" novalidate>
+        <div class="modal-body">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newCitizenName">Citizen Name (Demo) <span class="req">*</span></label>
+              <input id="newCitizenName" type="text" placeholder="e.g., Priya Nair" required />
+              <div class="field-error" id="errCitizenName"></div>
+            </div>
+            <div class="form-group">
+              <label for="newDate">Complaint Date <span class="req">*</span></label>
+              <input id="newDate" type="date" required />
+              <div class="field-error" id="errDate"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newState">State / Union Territory <span class="req">*</span></label>
+              <select id="newState" required>
+                <option value="">Select State / UT...</option>
+              </select>
+              <div class="field-error" id="errState"></div>
+            </div>
+            <div class="form-group">
+              <label for="newDistrict">District <span class="req">*</span></label>
+              <input id="newDistrict" type="text" list="newDistrictList" placeholder="Select or type district..."
+                required />
+              <datalist id="newDistrictList"></datalist>
+              <div class="field-error" id="errDistrict"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newCategory">Category <span class="req">*</span></label>
+              <select id="newCategory" required>
+                <option value="">Select Category...</option>
+              </select>
+              <div class="field-error" id="errCategory"></div>
+            </div>
+            <div class="form-group">
+              <label for="newDepartment">Department <span class="req">*</span></label>
+              <select id="newDepartment" required>
+                <option value="">Select Department...</option>
+              </select>
+              <div class="field-error" id="errDepartment"></div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="newLocality">Ward / Locality <span class="req">*</span></label>
+              <input id="newLocality" type="text" placeholder="e.g., Sector 14, Indiranagar" required />
+              <div class="field-error" id="errLocality"></div>
+            </div>
+            <div class="form-group">
+              <label for="newPriority">Priority &amp; Initial Status</label>
+              <div class="inline-split">
+                <select id="newPriority" aria-label="Priority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="newStatus" aria-label="Initial Status">
+                  <option value="Pending" selected>Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Escalated">Escalated</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newDescription">Complaint Description (Hindi or English) <span class="req">*</span></label>
+            <textarea id="newDescription" rows="4"
+              placeholder="Describe the grievance in detail (minimum 10 characters)..." required></textarea>
+            <div class="field-error" id="errDescription"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" type="button" data-close-modal="addComplaintModal">Cancel</button>
+          <button class="btn btn-primary" type="submit">
+            <i data-lucide="save"></i>
+            <span>Save Demo Complaint</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VIEW COMPLAINT DETAILS ==================== -->
+  <div id="viewComplaintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle"
+    hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-id-row">
+            <span id="viewComplaintId" class="complaint-id-pill">GIQ-2026-0000</span>
+            <span id="viewRepeatBadge" class="tag tag-red" hidden>Repeat Pattern</span>
+          </div>
+          <h2 id="viewModalTitle" class="modal-title mt-1">Complaint Details</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal="viewComplaintModal" aria-label="Close details modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" id="viewComplaintBody"></div>
+
+      <div class="modal-footer modal-footer-between">
+        <div class="status-updater">
+          <label for="detailStatusSelect">Update Status:</label>
+          <select id="detailStatusSelect">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Escalated">Escalated</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <button id="saveDetailStatusBtn" class="btn btn-primary btn-sm" type="button">Apply</button>
+        </div>
+        <button class="btn btn-outline" type="button" data-close-modal="viewComplaintModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+</body>
+
+</html>
